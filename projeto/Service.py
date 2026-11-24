@@ -14,6 +14,7 @@ from dao_sql.conveniodao import ConvenioDAO
 from models.AtendimentoItens import AtendimentoItens
 from dao_json.AtendimentoItensDAO import AtendimentoItensDAO
 from datetime import datetime, timedelta
+from pathlib import Path
 class Service:
 # SERVIÇOS
     @staticmethod
@@ -335,3 +336,30 @@ class Service:
     @staticmethod
     def atendimentoitens_excluir(id):
         AtendimentoItensDAO.excluir(id)
+#IMG
+    @classmethod
+    def foto_obter(cls, tipo: str, id_usuario: int) -> str:
+        PASTA_IMAGENS = Path(__file__).resolve().parent / "imagens"
+        EXTENSOES = [".jpg", ".jpeg", ".png"]
+        PASTA_IMAGENS.mkdir(exist_ok=True)
+        foto = next(
+            (PASTA_IMAGENS / f"{tipo}_{id_usuario}{ext}" for ext in EXTENSOES if (PASTA_IMAGENS / f"{tipo}_{id_usuario}{ext}").exists()),
+            PASTA_IMAGENS / "semfoto.png"
+        )
+        return str(foto)
+
+    @classmethod
+    def foto_salvar(cls, tipo: str, id_usuario: int, arquivo_upload):
+        PASTA_IMAGENS = Path(__file__).resolve().parent / "imagens"
+        EXTENSOES = [".jpg", ".jpeg", ".png"]
+        if arquivo_upload is None:
+            return
+        PASTA_IMAGENS.mkdir(exist_ok=True)
+        for ext in EXTENSOES:
+            antiga = PASTA_IMAGENS / f"{tipo}_{id_usuario}{ext}"
+            if antiga.exists():
+                antiga.unlink()
+        
+        ext_nova = Path(arquivo_upload.name).suffix.lower()
+        destino = PASTA_IMAGENS / f"{tipo}_{id_usuario}{ext_nova}"
+        destino.write_bytes(arquivo_upload.getbuffer())

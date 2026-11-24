@@ -1,10 +1,13 @@
 import streamlit as st
 from Service import Service
-
+from pathlib import Path
 class LoginUI:
     @staticmethod
     def main():
         st.header("Entrar no Sistema")
+
+        caminho_foto = Path(__file__).resolve().parent.parent / "imagens" / "gato fofo.jpg"
+        st.image(str(caminho_foto), caption="Gato fofo pra você ver", use_container_width=True)
         email = st.text_input("Informe o e-mail")
         senha = st.text_input("Informe a senha", type="password")
 
