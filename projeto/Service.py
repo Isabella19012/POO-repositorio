@@ -137,11 +137,11 @@ class Service:
     def profissional_atualizar(id, nome, email, especializacao, senha):
         if email == 'admin': raise ValueError("E-mail reservado para o administrador.")
         for obj in Service.cliente_listar():
-            if obj.get_email() == email:
+            if obj.get_email() == email and obj.get_id() != id:
                 raise ValueError("E-mail já ultilizado")
         for i in Service.profissional_listar():
-                if i.get_email() == email:
-                    raise ValueError("E-mail já ultilizado")
+                if i.get_email() == email and i.get_id() != id:
+                    raise ValueError("E-mail já ultilizado p")
         obj=Profissional(id, nome, email, especializacao, senha)
         ProfissionalDAO().atualizar(obj)
     @staticmethod

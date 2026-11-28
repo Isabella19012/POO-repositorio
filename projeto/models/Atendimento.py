@@ -12,7 +12,7 @@ class Atendimento:
         self.set_pago(pago) 
         
     def __str__(self):
-        return f'{self.__id} - {self.__data} - {self.__queixa_principal} - {self.__historico_saude} - {self.__avaliacao} - {self.__prescricao} - {self.__id_horario}'
+        return f'{self.__id} - {self.__data} - {self.__queixa_principal} - {self.__historico_saude} - {self.__avaliacao} - {self.__prescricao} - {self.__id_horario}- {self.__total} - {self.__pago}'
     def set_id(self, id):
         if id<0: raise ValueError('O id não pode ser negativo')
         self.__id = id
