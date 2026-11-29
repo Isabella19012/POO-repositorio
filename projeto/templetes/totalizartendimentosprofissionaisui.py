@@ -1,13 +1,21 @@
 import streamlit as st
 import pandas as pd
-
+from datetime import date
 from Service import Service
 
 class TotalAtendimentosUI:
     def main():
         st.header("Total de Atendimentos")
-        list_prof = Service.total_atendimentos()
-        if len(list_prof) == 0: st.write("Nenhum profissional cadastrado")
+
+        data_inicial = st.date_input("Data inicial", value=date.today())
+        data_final = st.date_input("Data final", value=date.today())
+
+        if data_inicial > data_final:
+            st.error("A data inicial deve ser menor ou igual à data final.")
         else:
-            df = pd.DataFrame(list_prof)
-            st.dataframe(df)
+            list_prof = Service.total_atendimentos(data_inicial, data_final)
+            if len(list_prof) == 0:
+                st.write("Nenhum profissional cadastrado.")
+            else:
+                df = pd.DataFrame(list_prof)
+                st.dataframe(df, hide_index=True)

@@ -1,5 +1,6 @@
 
 from models.Servico import Servico
+from datetime import datetime, date
 from dao_sql.servicodao import ServicoDAO
 from models.cliente import Cliente
 from dao_sql.clientedao import ClienteDAO
@@ -268,22 +269,45 @@ class Service:
         r.sort (key = lambda h : h.get_data())
         return r
     @staticmethod
-    def total_atendimentos():
+    def total_atendimentos(data_inicial: date, data_final: date):
         r = ProfissionalDAO().listar()
-        r.sort(key = lambda obj : obj.get_nome().casefold())
+        r.sort(key=lambda obj: obj.get_nome().casefold())
+
         dic = {}
+        nomes = {}
         for obj in r:
-            dic[obj.get_id()] = 0
+            prof_id = obj.get_id()
+            dic[prof_id] = 0
+            nomes[prof_id] = obj.get_nome()
+
         horarios = horarioDAO().listar()
         for h in horarios:
-            if h.get_confirmado(): dic[h.get_id_profissional()] = dic[h.get_id_profissional()] + 1
+            if not h.get_confirmado():
+                continue
+
+            id_prof = h.get_id_profissional()
+            if id_prof not in dic:
+                continue
+
+            raw_data = h.get_data()
+            if isinstance(raw_data, datetime):
+                data_h = raw_data.date()
+            elif isinstance(raw_data, str):
+                data_h = datetime.fromisoformat(raw_data).date()
+            else:
+                data_h = raw_data
+
+            if data_inicial <= data_h <= data_final:
+                dic[id_prof] += 1
+
         list_prof = []
-        for key, value in dic.items():
-            prof = {}
-            prof["id"] = key
-            prof["nome"] = Service.profissional_listar_id(key).get_nome()
-            prof["quantidade"] = value
-            list_prof.append(prof)
+        for prof_id, qtd in dic.items():
+            list_prof.append({
+                "id": prof_id,
+                "nome": nomes[prof_id],
+                "quantidade": qtd,
+            })
+
         return list_prof
 #ATENDIMENTO
     @staticmethod
