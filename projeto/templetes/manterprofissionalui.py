@@ -1,6 +1,3 @@
-import sys
-import os
-
 import streamlit as st
 import pandas as pd
 import time
@@ -23,6 +20,9 @@ class ManterProfissionalUI:
             df = pd.DataFrame(list_dic)
             st.dataframe(df)
     def inserir():
+        foto = st.file_uploader("Foto (opcional)", type=["jpg", "jpeg", "png"], key="foto_inserir_prof")
+        if foto is not None:
+            st.image(foto, width=250)
         nome = st.text_input("Informe o nome")
         email = st.text_input("Informe o e-mail")
         senha = st.text_input("Informe a senha: ")
@@ -30,6 +30,9 @@ class ManterProfissionalUI:
         if st.button("Inserir"):
             try:
                 Service.profissional_inserir(nome, email, especialidade, senha)
+                profissionais=Service.profissional_listar()
+                ultimo_id = profissionais[-1].get_id()
+                Service.foto_salvar("profissional", ultimo_id, foto)
                 st.success("Profissional inserido com sucesso")
             except ValueError as erro:
                 st.error(erro)
@@ -40,6 +43,13 @@ class ManterProfissionalUI:
         if len(profissional) == 0: st.write("Nenhum profissional cadastrado")
         else:
             op = st.selectbox("Atualização de profissional", profissional)
+            foto = st.file_uploader("Foto (opcional)", type=["jpg", "jpeg", "png"])
+            st.markdown("<style>img {border-radius: 100%; object-fit: cover; aspect-ratio: 1/1; border: 2px solid black}</style>", unsafe_allow_html=True)
+            if foto is not None:
+                st.image(foto, width=150)
+            else:
+                st.image(Service.foto_obter("profissional", op.get_id()), width=150)
+
             nome = st.text_input("Novo nome", op.get_nome())
             email = st.text_input("Novo e-mail", op.get_email())
             senha = st.text_input("Nova senha", op.get_senha())
@@ -47,6 +57,7 @@ class ManterProfissionalUI:
             if st.button("Atualizar"):
                 id = op.get_id()
                 try:
+                    Service.foto_salvar("profissional", id, foto)
                     Service.profissional_atualizar(int(id), nome, email, especialidade, senha)
                     st.success("Profissional atualizado com sucesso")
                 except ValueError as erro:

@@ -20,6 +20,7 @@ from templetes.manteratendimentoitensui import ManterAtendimentoItensUI
 from templetes.totalizartendimentosprofissionaisui import TotalAtendimentosUI
 from templetes.ListarHorariosConfirmadosHojeUI import ListarHorariosConfirmadosHojeUI
 from templetes.ListarAgendaProfissionalUI import ListarAgendaProfissionalUI
+from templetes.TotalMeusAtendimentos import TotalMeusAtendimentosUI
 from Service import Service
 import streamlit as st
 
@@ -62,7 +63,7 @@ class IndexUI:
         if op == "Visualizar Minha Agenda": VisualizarAgenda.main()
         if op == "Confirmar Serviço": ConfirmarServico.main()
         if op == "Registrar Atendimento": RegistrarAtendimento.main()
-        if op == "Total de Atendimentos": TotalAtendimentosUI.main()
+        if op == "Total de Atendimentos": TotalMeusAtendimentosUI.main()
     def sair_do_sistema():
             if st.sidebar.button("Sair"):
                 del st.session_state["usuario_id"]
