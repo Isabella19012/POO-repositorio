@@ -30,6 +30,7 @@ class Database:
                 senha TEXT NOT NULL,
                 fone TEXT,
                 id_convenio INTEGER,
+                foto TEXT DEFAULT
 
                 FOREIGN KEY (id_convenio) REFERENCES Convenio(id) ON DELETE CASCADE
             );
@@ -42,7 +43,8 @@ class Database:
                 nome TEXT NOT NULL,
                 email TEXT NOT NULL,
                 especializacao TEXT NULL,
-                senha TEXT NOT NULL
+                senha TEXT NOT NULL,
+                foto TEXT DEFAULT 
             );
         """)
 

@@ -17,6 +17,8 @@ from dao_json.AtendimentoItensDAO import AtendimentoItensDAO
 from datetime import datetime, timedelta
 from pathlib import Path
 class Service:
+    PASTA_FOTOS = Path("imagens/perfis")
+    SEM_FOTO = "imagens/semfoto.png"
 # SERVIÇOS
     @staticmethod
     def servico_inserir(descricao, valor):
@@ -52,7 +54,7 @@ class Service:
         ServicoDAO().excluir(id)
 # CLIENTES
     @staticmethod
-    def cliente_inserir(nome, email, senha, fone, id_convenio, adm= False):
+    def cliente_inserir(nome, email, senha, fone, id_convenio, adm= False, foto=None):
         if adm == False and email == "admin": raise ValueError("E-mail reservado para o administrador.")
         for obj in Service.cliente_listar():
             if obj.get_email() == email:
@@ -62,6 +64,13 @@ class Service:
                     raise ValueError("E-mail já ultilizado")
         c = Cliente(0, nome, email, senha, fone)
         c.set_id_convenio(id_convenio)
+        if foto is not None:
+                    cadastrados = Service.cliente_listar()
+                    cliente_salvo = next((cli for cli in cadastrados if cli.get_email() == email), None)
+                    if cliente_salvo is not None:
+                        caminho = Service.salvar_foto(foto, "cliente", cliente_salvo.get_id())
+                        cliente_salvo.set_foto(caminho)
+                        ClienteDAO().atualizar(cliente_salvo)
         ClienteDAO().inserir(c)
     @staticmethod
     def cliente_listar():
@@ -75,7 +84,7 @@ class Service:
     def cliente_listar_nome(nome):
         return ClienteDAO().listar_nome(nome)
     @staticmethod
-    def cliente_atualizar(id, nome, email, senha, fone, id_convenio):
+    def cliente_atualizar(id, nome, email, senha, fone, id_convenio, foto=""):
         if email == "admin": raise ValueError("E-mail reservado para o administrador.")
         for obj in Service.cliente_listar():
             if obj.get_id() != id and obj.get_email() == email:
@@ -83,7 +92,7 @@ class Service:
         for i in Service.profissional_listar():
                 if i.get_id() != id and i.get_email() == email:
                     raise ValueError("E-mail já ultilizado")
-        c = Cliente(id, nome, email, senha, fone)
+        c = Cliente(id, nome, email, senha, fone, foto)
         c.set_id_convenio(id_convenio)
         ClienteDAO().atualizar(c)
     @staticmethod
@@ -113,7 +122,7 @@ class Service:
         return r
 #PROFISSIONAL
     @staticmethod
-    def profissional_inserir(nome, email, especializacao, senha):
+    def profissional_inserir(nome, email, especializacao, senha, foto=None):
         if email == "admin": raise ValueError("E-mail reservado para o administrador.")
         for obj in Service.cliente_listar():
             if obj.get_email() == email:
@@ -123,6 +132,14 @@ class Service:
                     raise ValueError("E-mail já ultilizado")
         p=Profissional(0, nome, email, especializacao, senha)
         ProfissionalDAO().inserir(p)
+        if foto is not None:
+            cadastrados = Service.profissional_listar()
+            profissional_salvo = next((cli for cli in cadastrados if cli.get_email() == email), None)
+            if profissional_salvo is not None:
+                caminho = Service.salvar_foto(foto, "profissional", profissional_salvo.get_id())
+                profissional_salvo.set_foto(caminho)
+                ProfissionalDAO().atualizar(profissional_salvo)
+
     @staticmethod
     def profissional_listar():
         r=ProfissionalDAO().listar()
@@ -361,29 +378,18 @@ class Service:
     def atendimentoitens_excluir(id):
         AtendimentoItensDAO.excluir(id)
 #IMG
-    @classmethod
-    def foto_obter(cls, tipo: str, id_usuario: int) -> str:
-        PASTA_IMAGENS = Path(__file__).resolve().parent / "imagens"
-        EXTENSOES = [".jpg", ".jpeg", ".png"]
-        PASTA_IMAGENS.mkdir(exist_ok=True)
-        foto = next(
-            (PASTA_IMAGENS / f"{tipo}_{id_usuario}{ext}" for ext in EXTENSOES if (PASTA_IMAGENS / f"{tipo}_{id_usuario}{ext}").exists()),
-            PASTA_IMAGENS / "semfoto.png"
-        )
-        return str(foto)
+    @staticmethod
+    def salvar_foto(uploaded_file, prefixo: str, user_id: int | str) -> str:
+        Service.PASTA_FOTOS.mkdir(parents=True, exist_ok=True)
+        ext = Path(uploaded_file.name).suffix.lower()
+        if ext not in {".png", ".jpg", ".jpeg", ".webp"}:
+            ext = ".png"
+        destino = Service.PASTA_FOTOS / f"{prefixo}_{user_id}{ext}"
+        destino.write_bytes(uploaded_file.getvalue())
+        return str(destino).replace("\\", "/")
 
-    @classmethod
-    def foto_salvar(cls, tipo: str, id_usuario: int, arquivo_upload):
-        PASTA_IMAGENS = Path(__file__).resolve().parent / "imagens"
-        EXTENSOES = [".jpg", ".jpeg", ".png"]
-        if arquivo_upload is None:
-            return
-        PASTA_IMAGENS.mkdir(exist_ok=True)
-        for ext in EXTENSOES:
-            antiga = PASTA_IMAGENS / f"{tipo}_{id_usuario}{ext}"
-            if antiga.exists():
-                antiga.unlink()
-        
-        ext_nova = Path(arquivo_upload.name).suffix.lower()
-        destino = PASTA_IMAGENS / f"{tipo}_{id_usuario}{ext_nova}"
-        destino.write_bytes(arquivo_upload.getbuffer())
+    @staticmethod
+    def obter_foto(caminho: str | None) -> str:
+        if caminho and Path(caminho).is_file():
+            return caminho
+        return Service.SEM_FOTO

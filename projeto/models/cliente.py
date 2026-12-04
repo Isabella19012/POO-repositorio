@@ -1,11 +1,12 @@
 class Cliente:
-    def __init__(self, id, nome, email, senha, fone):
+    def __init__(self, id, nome, email, senha, fone, foto=''):
         self.set_id(id)
         self.set_nome(nome)
         self.set_email(email)
         self.set_fone(fone)
         self.set_id_convenio(0)
         self.set_senha(senha)
+        self.set_foto(foto)
     def __str__(self):
         return f' {self.__id} - {self.__nome} - {self.__email} - {self.__fone} - {self.__senha}- {self.__id_convenio}'
     def set_id(self, id):
@@ -14,6 +15,8 @@ class Cliente:
     def set_nome(self, nome):
         if nome == "": raise ValueError("Nome deve ser informado")
         self.__nome = nome
+    def set_foto(self, f):
+        self.__foto= f
     def set_email(self, email):
         if email == "": raise ValueError("E-mail deve ser informado")
         self.__email= email
@@ -33,12 +36,13 @@ class Cliente:
     def get_fone(self) : return self.__fone
     def get_id_convenio(self): return self.__id_convenio
     def get_senha(self): return self.__senha
+    def get_foto(self): return self.__foto
     def to_dict(self):
         return { "id":self.__id, "nome":self.__nome, "email":self.__email, "fone":self.__fone }
     def to_json(self):
-        return {'id': self.__id, 'nome': self.__nome, 'email': self.__email,'fone': self.__fone, 'senha': self.__senha ,'id_convenio': self.__id_convenio}
+        return {'id': self.__id, 'nome': self.__nome, 'email': self.__email,'fone': self.__fone, 'senha': self.__senha ,'id_convenio': self.__id_convenio, 'foto':self.__foto}
     @staticmethod
     def from_json(dic):
-        c = Cliente(dic['id'], dic['nome'], dic['email'], dic['senha'],dic['fone'])
+        c = Cliente(dic['id'], dic['nome'], dic['email'], dic['senha'],dic['fone'], dic['foto'])
         c.set_id_convenio(dic['id_convenio'])
         return c

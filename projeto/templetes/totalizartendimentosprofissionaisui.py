@@ -18,4 +18,7 @@ class TotalAtendimentosUI:
                 st.write("Nenhum profissional cadastrado.")
             else:
                 df = pd.DataFrame(list_prof)
+                st.subheader("Tabela")
                 st.dataframe(df, hide_index=True)
+                st.subheader("Gráfico")
+                st.bar_chart(df, x="nome", y="quantidade")
