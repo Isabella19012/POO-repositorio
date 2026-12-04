@@ -1,5 +1,3 @@
-import sys
-import os
 
 import streamlit as st
 import pandas as pd
@@ -42,6 +40,7 @@ class ManterClienteUI:
             try:
                 Service.cliente_inserir(nome, email, senha, fone, id_convenio)
                 clientes=Service.cliente_listar()
+
                 if foto is not None:
                     cli = next((c for c in reversed(Service.cliente_listar()) if c.get_email() == email), None)
                     if cli:
@@ -65,6 +64,7 @@ class ManterClienteUI:
                 st.image(foto, width=150)
             else:
                 st.image(Service.obter_foto(op.get_foto()), width=150)
+
 
             nome = st.text_input("Novo nome", op.get_nome())
             email = st.text_input("Novo e-mail", op.get_email())
